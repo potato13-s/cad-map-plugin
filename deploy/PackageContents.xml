@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ApplicationPackage SchemaVersion="1.0" AutodeskProduct="AutoCAD" ProductType="Application"
+	Name="CadMapPlugin" NameChs="地图参照" AppVersion="0.1.0" FriendlyVersion="0.1.0"
+	Description="AutoCAD 2022 地图参照面板：定位绑定图纸坐标与地球、截图抓瓦片插图纸、地图背景铺满图纸"
+	DescriptionChs="AutoCAD 2022 地图参照面板：定位绑定图纸坐标与地球、截图抓瓦片插图纸、地图背景铺满图纸"
+	SupportedLocales="Chs|Enu">
+	<CompanyDetails Name="local" />
+	<RuntimeRequirements SeriesMin="R24.0" SeriesMax="R24.3" OS="Win64" Platform="AutoCAD*" />
+	<Components>
+		<ComponentEntry AppName="CadMapPlugin" Version="0.1.0" ModuleName="./Contents/CadMapPlugin.dll"
+			AppDescription="地图参照面板（定位/截图/背景）" LoadOnAutoCADStartup="True" LoadOnCommandInvocation="False" LoadOnRequest="True">
+			<RuntimeRequirements SupportPath="./Contents" OS="Win64" Platform="AutoCAD*" SeriesMin="R24.0" SeriesMax="R24.3" />
+			<Commands GroupName="CADMAPPLUGIN">
+				<Command Local="MAPPANEL" Global="MAPPANEL" Description="打开/隐藏地图参照面板" DescriptionChs="打开/隐藏地图参照面板" />
+				<Command Local="MAPLOCATE" Global="MAPLOCATE" Description="定位：绑定图纸坐标与地球" DescriptionChs="定位：绑定图纸坐标与地球" />
+				<Command Local="MAPSHOT" Global="MAPSHOT" Description="截图：抓瓦片插图纸" DescriptionChs="截图：抓瓦片插图纸" />
+				<Command Local="MAPBG" Global="MAPBG" Description="地图背景：视口跟随铺满图纸" DescriptionChs="地图背景：视口跟随铺满图纸" />
+				<Command Local="MAPTOOL" Global="MAPTOOL" Description="重新显示浮动地图工具栏" DescriptionChs="重新显示浮动地图工具栏" />
+			</Commands>
+		</ComponentEntry>
+	</Components>
+</ApplicationPackage>
