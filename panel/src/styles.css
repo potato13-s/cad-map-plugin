@@ -1,0 +1,329 @@
+/* Hallmark stamp · genre: utilitarian (internal CAD utility) · theme: custom-minimal · waived: 既有面板规则沿用字面色（本期只 token 化新增抽屉，避免全表回归风险） */
+:root {
+  /* 抽屉调色 token（新增 UI 一律走这里；既有地图区规则沿用原字面色，属存量、不在本期改动范围） */
+  --surface: #ffffff;
+  --surface-2: #f5f5f5;
+  --border: #dddddd;
+  --ink: #1a1a1a;
+  --ink-soft: #555555;
+  --accent: #2b6cb0;
+  --danger: #a33333;
+  --focus: #1a73e8;
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+  --radius: 6px;
+  --drawer-w: 320px;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+}
+
+/* hidden 属性必须压过组件自身的 display 设置（否则 #map-hint 的 display:flex 会盖掉 hidden） */
+[hidden] {
+  display: none !important;
+}
+
+/* 键盘焦点环：即时出现，不被 outline:none 吞掉（Hallmark 26a/15） */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+button:focus:not(:focus-visible),
+input:focus:not(:focus-visible),
+select:focus:not(:focus-visible) {
+  outline: none;
+}
+
+#mapwrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+#map {
+  position: absolute;
+  inset: 0;
+}
+
+#map-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--danger);
+  font-size: 15px;
+  z-index: 800;
+}
+
+/* T5 取点模式：十字光标压过引擎自身光标；顶部提示条不拦截点击 */
+body.picking #map,
+body.picking #map * {
+  cursor: crosshair !important;
+}
+
+#pick-banner {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 90%;
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  padding: 6px 14px;
+  border-radius: 4px;
+  font-size: 14px;
+  z-index: 900;
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#compass {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid #bbb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #d32f2f;
+  cursor: pointer;
+  z-index: 801;
+  user-select: none;
+}
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.8);
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 4px;
+  z-index: 900;
+}
+
+/* 面板用自带层级下拉，隐藏 Leaflet 默认缩放按钮 */
+.leaflet-control-zoom {
+  display: none;
+}
+
+/* ---- R2 设置抽屉（块⑤）---- */
+#settings-toggle {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  z-index: 999;
+  font: inherit;
+  font-size: 13px;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+#settings-toggle:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+#settings-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 100%;
+  width: var(--drawer-w);
+  max-width: 90vw;
+  box-sizing: border-box;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  overflow-y: auto;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.drawer-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+#settings-close {
+  font: inherit;
+  font-size: 13px;
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+#settings-close:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.drawer-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.drawer-row > label {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+.drawer-row > select,
+.drawer-row > input {
+  font: inherit;
+  font-size: 13px;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  min-width: 0;
+}
+
+.drawer-subhead {
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+#custom-source-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#custom-source-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 13px;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+#custom-source-list li .cs-name {
+  overflow-wrap: break-word;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+#custom-source-list li button {
+  font: inherit;
+  font-size: 12px;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--danger);
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+#custom-source-list li button:hover {
+  border-color: var(--danger);
+}
+
+.cs-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+.cs-form > input,
+.cs-form > .cs-form-row > select {
+  font: inherit;
+  font-size: 13px;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  min-width: 0;
+}
+.cs-form-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.cs-flip {
+  font-size: 12px;
+  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+/* R5：轴向单选组行首标签（y 轴方向 / 标注层 y 轴） */
+.cs-axis-label {
+  font-size: 12px;
+  color: var(--ink-soft);
+  flex: 0 0 auto;
+}
+/* R5：取消编辑按钮（编辑态显形；中性边框，悬停转危险色） */
+#cs-cancel {
+  font: inherit;
+  font-size: 13px;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+#cs-cancel:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+#cs-add {
+  font: inherit;
+  font-size: 13px;
+  padding: 5px 12px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+#cs-add:hover {
+  filter: brightness(1.08);
+}
+#cs-msg {
+  font-size: 12px;
+  color: var(--danger);
+  min-height: 1em;
+}

@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    薄 C# 插件类库（net48）。Task 1 仅 GeoRef 纯数学，无 AutoCAD/WebView2 依赖；
+    Task 4 起再添加 acmgd/acdbmgd（HintPath，Private=false）与 Microsoft.Web.WebView2 引用。
+    共享属性见 ../Directory.Build.props。
+  -->
+  <PropertyGroup>
+    <RootNamespace>CadMapPlugin</RootNamespace>
+    <AssemblyName>CadMapPlugin</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- 不引用 System.Text.Json：AutoCAD 2022 进程内 Fusion 会优先加载其自带旧版，静态构造必炸
+         TypeInitializationException（真机门 2 排查结论）。JSON 一律走手写 MiniJson（零依赖）。 -->
+    <!-- WebView2 SDK（含 WinForms 控件）；net462+ 兼容 -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
+    <!-- AutoCAD 2022 .NET API（仅编译引用，不随插件复制）；CommandMethod 特性在 accoremgd.dll -->
+    <Reference Include="AcMGd">
+      <HintPath>C:\Program Files\Autodesk\AutoCAD 2022\acmgd.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="AcDbMgd">
+      <HintPath>C:\Program Files\Autodesk\AutoCAD 2022\acdbmgd.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="AcCoreMGd">
+      <HintPath>C:\Program Files\Autodesk\AutoCAD 2022\accoremgd.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- WinForms（浮动面板宿主 + 浮动工具栏） -->
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+  <!-- 开发期：构建后把面板 dist 拷到输出目录 panel\，供 NETLOAD 后 MAPPANEL 直接加载（T7 正式打包再调整） -->
+  <Target Name="CopyPanelDist" AfterTargets="Build" Condition="Exists('$(MSBuildProjectDirectory)\..\..\..\panel\dist\index.html')">
+    <ItemGroup>
+      <PanelDistFiles Include="$(MSBuildProjectDirectory)\..\..\..\panel\dist\**" />
+    </ItemGroup>
+    <Copy SourceFiles="@(PanelDistFiles)" DestinationFolder="$(OutDir)panel\%(RecursiveDir)" SkipUnchangedFiles="true" />
+  </Target>
+  <!-- .NET Framework 不探测 runtimes\ 子目录；WebView2 包对托管工程只把原生 loader 放那里。
+       拷到输出顶层，配合 PanelHost 的 SetDllDirectory 确保 P/Invoke 裸名解析必中。 -->
+  <Target Name="CopyWebView2Loader" AfterTargets="Build">
+    <ItemGroup>
+      <Wv2LoaderNative Include="$(OutDir)runtimes\win-*\native\WebView2Loader.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(Wv2LoaderNative)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" Condition="'@(Wv2LoaderNative)' != ''" />
+  </Target>
+</Project>

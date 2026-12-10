@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- 天地图 WAF 对带 Referer 的请求返回 403（2026-12 实测），全站去 Referer 后瓦片正常 -->
+    <meta name="referrer" content="no-referrer" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>地图参照</title>
+  </head>
+  <body>
+    <!-- R2 块⑤：设置抽屉（⚙ 默认折叠）。搜索框/层级下拉已迁至 WinForms 浮动工具栏（块①），此处只留 源/Key/样式/自定义源。 -->
+    <button id="settings-toggle" type="button" title="设置" aria-expanded="false" aria-controls="settings-drawer">设置</button>
+    <aside id="settings-drawer" hidden aria-label="设置">
+      <div class="drawer-head">
+        <span class="drawer-title">设置</span>
+        <button id="settings-close" type="button" title="关闭">关闭</button>
+      </div>
+
+      <div class="drawer-row">
+        <label for="provider-select">地图源</label>
+        <select id="provider-select"><!-- 选项由 main.ts 按 settings.customSources 动态填充（块⑦） --></select>
+      </div>
+
+      <div class="drawer-row">
+        <label for="key-tianditu">天地图 token</label>
+        <input id="key-tianditu" type="password" autocomplete="off" placeholder="留空 = 用内置/占位" title="天地图开发者 token（console.tianditu.gov.cn 免费申请）；留空=用内置值（开源版为空占位→天地图源不可用，请用高德卫星源或自填）" />
+      </div>
+      <div class="drawer-row">
+        <label for="key-amap">高德 JS API Key</label>
+        <input id="key-amap" type="password" autocomplete="off" title="高德 JS API Key" />
+      </div>
+      <div class="drawer-row">
+        <label for="key-jscode">高德安全密钥 jscode</label>
+        <input id="key-jscode" type="password" autocomplete="off" title="高德安全密钥" />
+      </div>
+      <div class="drawer-row">
+        <label for="key-search">高德搜索 Key</label>
+        <input id="key-search" type="password" autocomplete="off" title="高德 Web 服务 Key" />
+      </div>
+
+      <div class="drawer-row" id="style-row" hidden>
+        <label for="style-id">自定义样式 ID</label>
+        <input id="style-id" type="text" autocomplete="off" placeholder="留空 = 官方标准样式" title="高德自定义样式 ID（仅高德源）" />
+      </div>
+
+      <div id="custom-sources">
+        <div class="drawer-subhead">自定义瓦片源</div>
+        <ul id="custom-source-list"></ul>
+        <div class="cs-form">
+          <input id="cs-name" type="text" placeholder="源名称" autocomplete="off" />
+          <input id="cs-base" type="text" placeholder="底图模板，须含 {x}{y}{z}" autocomplete="off" />
+          <input id="cs-anno" type="text" placeholder="注记模板（可选）" autocomplete="off" />
+          <div class="cs-form-row">
+            <select id="cs-coord" title="瓦片坐标系">
+              <option value="wgs84">wgs84</option>
+              <option value="gcj02">gcj02</option>
+            </select>
+          </div>
+          <!-- R5：瓦片层/标注层轴向分离（适配不同坐标方式；对齐旧网页工具 v2.3 #9 分层 flipY） -->
+          <div class="cs-form-row">
+            <span class="cs-axis-label">y 轴方向</span>
+            <label class="cs-flip"><input type="radio" name="cs-flip-y" value="top" checked /> 上原点（XYZ）</label>
+            <label class="cs-flip"><input type="radio" name="cs-flip-y" value="bottom" /> 下原点（TMS，如腾讯系）</label>
+          </div>
+          <div class="cs-form-row">
+            <span class="cs-axis-label">标注层 y 轴</span>
+            <label class="cs-flip"><input type="radio" name="cs-anno-flip-y" value="top" checked disabled /> 上原点（XYZ）</label>
+            <label class="cs-flip"><input type="radio" name="cs-anno-flip-y" value="bottom" disabled /> 下原点（TMS，如腾讯系）</label>
+          </div>
+          <div class="cs-form-row">
+            <button id="cs-add" type="button">添加自定义源</button>
+            <button id="cs-cancel" type="button" hidden>取消编辑</button>
+          </div>
+          <div id="cs-msg" role="status"></div>
+        </div>
+      </div>
+    </aside>
+
+    <div id="mapwrap">
+      <div id="map"></div>
+      <div id="map-hint" hidden>请填入高德 Key</div>
+      <div id="pick-banner" hidden></div>
+      <div id="compass" hidden title="指南针：点击回到北朝上">N</div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
