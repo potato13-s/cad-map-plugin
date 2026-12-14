@@ -1,0 +1,21 @@
+{
+  "sourceRepo": "F:\\ai code\\项目\\cad-map-route-tool",
+  "sourceCommit": "6f9c6ee",
+  "syncedAt": "2026-12-07T08:40:25.188Z",
+  "modules": [
+    "geo.ts",
+    "search.ts",
+    "composite.ts",
+    "mapview.ts",
+    "mapview-amap.ts",
+    "mapview-tianditu.ts",
+    "config.ts",
+    "frame.ts",
+    "routes.ts"
+  ],
+  "tests": [
+    "geo.test.ts",
+    "search.test.ts",
+    "composite.test.ts"
+  ]
+}
