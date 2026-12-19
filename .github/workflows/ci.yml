@@ -1,0 +1,25 @@
+# CI：push 到 main 时跑面板测试（135 用例），给审计者「测试常绿」的信任信号。
+# 本文件随 publish-github.ps1 进入公开仓；公开面只有此 workflow 一份，无秘密。
+#
+# 为什么 C# 测试不在 CI 里：plugin 工程按绝对路径引用 AutoCAD 2022 程序集
+# （acmgd.dll / accoremgd.dll 等），GitHub 托管 runner 上没有这些文件，构建必败。
+# C# 测试（122 用例）请在开发机跑：dotnet test tests/CadMapPlugin.Tests/CadMapPlugin.Tests.csproj
+# （若确需云跑，用 self-hosted runner 注册开发机即可，本文件结构可原样复用。）
+name: CI
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  panel:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Panel tests
+        working-directory: panel
+        run: |
+          npm ci
+          npm run test

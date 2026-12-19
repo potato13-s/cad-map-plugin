@@ -1,0 +1,8 @@
+# 构建/打包产物不入库
+dist/
+bin/
+obj/
+node_modules/
+panel/dist/
+# 本地辅助目录
+.ua/
